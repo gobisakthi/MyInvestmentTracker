@@ -7,6 +7,7 @@ object Routes {
     const val AccountDetail = "account_detail/{accountId}"
     const val AddTransaction = "add_transaction/{accountId}"
     const val InterestRateHistory = "interest_rate_history/{accountId}"
+    const val DataBackup = "data_backup"
 
     fun editAccount(accountId: Long) = "edit_account/$accountId"
     fun accountDetail(accountId: Long) = "account_detail/$accountId"

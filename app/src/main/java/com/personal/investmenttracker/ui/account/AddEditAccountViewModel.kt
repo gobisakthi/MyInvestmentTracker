@@ -102,7 +102,23 @@ class AddEditAccountViewModel(
 
     fun onNameChange(value: String) = updateForm { copy(name = value, validationErrors = emptyList()) }
 
-    fun onTypeChange(value: InvestmentType) = updateForm { copy(type = value, validationErrors = emptyList()) }
+    fun onTypeChange(value: InvestmentType) = updateForm {
+        val defaultRate = defaultAnnualRatePercentFor(value)
+        copy(
+            type = value,
+            initialAnnualRatePercent = if (loadedAccountId == null) defaultRate else initialAnnualRatePercent,
+            validationErrors = emptyList(),
+        )
+    }
+
+    private fun defaultAnnualRatePercentFor(type: InvestmentType): String =
+        when (type) {
+            InvestmentType.NSC -> "7.7"
+            InvestmentType.PPF -> "7.1"
+            InvestmentType.SSA -> "8.2"
+            InvestmentType.PF -> "8.25"
+            else -> _uiState.value.initialAnnualRatePercent
+        }
 
     fun onOpeningBalanceChange(value: String) =
         updateForm { copy(openingBalance = value, validationErrors = emptyList()) }

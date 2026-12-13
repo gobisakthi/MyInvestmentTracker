@@ -23,6 +23,15 @@ interface MonthlyDepositDao {
     @Query("SELECT * FROM monthly_deposits WHERE accountId = :accountId")
     suspend fun getAllForAccount(accountId: Long): List<MonthlyDepositEntity>
 
+    @Query("SELECT * FROM monthly_deposits ORDER BY id ASC")
+    suspend fun getAll(): List<MonthlyDepositEntity>
+
+    @Query("DELETE FROM monthly_deposits")
+    suspend fun deleteAll()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllReplace(deposits: List<MonthlyDepositEntity>)
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(deposit: MonthlyDepositEntity): Long
 

@@ -6,6 +6,7 @@ val traditionalAllocationTypes: Set<InvestmentType> = setOf(
     InvestmentType.PF,
     InvestmentType.FD,
     InvestmentType.RD,
+    InvestmentType.NSC,
 )
 
 val providentPlusStocksAllocationTypes: Set<InvestmentType> =
@@ -18,6 +19,7 @@ val traditionalTypePieOrder: List<InvestmentType> = listOf(
     InvestmentType.PF,
     InvestmentType.FD,
     InvestmentType.RD,
+    InvestmentType.NSC,
 )
 
 val providentPlusStocksTypePieOrder: List<InvestmentType> =
@@ -29,6 +31,7 @@ val allHoldingsTypePieOrder: List<InvestmentType> = listOf(
     InvestmentType.PF,
     InvestmentType.FD,
     InvestmentType.RD,
+    InvestmentType.NSC,
     InvestmentType.STOCKS,
     InvestmentType.METALS,
     InvestmentType.REAL_ESTATE,
@@ -74,13 +77,13 @@ data class DashboardAllocationPage(
 
 val dashboardAllocationPages: List<DashboardAllocationPage> = listOf(
     DashboardAllocationPage(
-        subtitle = "PPF · SSA · PF · FD · RD",
+        subtitle = "PPF · SSA · PF · FD · RD · NSC",
         includeTypes = traditionalAllocationTypes,
         grouping = AllocationPieGrouping.BY_ACCOUNT,
         portfolioScope = DashboardPortfolioScope.TRADITIONAL,
     ),
     DashboardAllocationPage(
-        subtitle = "PPF · SSA · PF · FD · RD",
+        subtitle = "PPF · SSA · PF · FD · RD · NSC",
         includeTypes = traditionalAllocationTypes,
         grouping = AllocationPieGrouping.BY_TYPE,
         typeOrder = traditionalTypePieOrder,

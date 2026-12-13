@@ -20,10 +20,13 @@ data class RecurringDepositTerms(
 
 object TermDepositCalculations {
 
-    fun buildFixedDepositInput(terms: FixedDepositTerms): InterestCalculationInput {
+    fun buildFixedDepositInput(
+        terms: FixedDepositTerms,
+        accountType: InvestmentType = InvestmentType.FD,
+    ): InterestCalculationInput {
         val startMonth = YearMonth.from(terms.startDate)
         return InterestCalculationInput(
-            accountType = InvestmentType.FD,
+            accountType = accountType,
             openingBalanceMinor = terms.principalMinor,
             openingBalanceDate = terms.startDate,
             openingBalanceIncludesCreditedInterest = true,

@@ -19,6 +19,7 @@ fun schemeRulesFor(type: InvestmentType): SchemeRules {
         InvestmentType.PF,
         InvestmentType.RD,
         InvestmentType.FD,
+        InvestmentType.NSC,
         InvestmentType.STOCKS,
         InvestmentType.METALS,
         InvestmentType.REAL_ESTATE,

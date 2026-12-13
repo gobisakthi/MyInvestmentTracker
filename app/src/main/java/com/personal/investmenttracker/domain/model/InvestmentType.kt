@@ -6,6 +6,7 @@ enum class InvestmentType(val displayName: String) {
     PF("Provident Fund (PF / EPF)"),
     FD("Fixed Deposit (FD)"),
     RD("Recurring Deposit (RD)"),
+    NSC("National Savings Certificate (NSC)"),
     STOCKS("Stocks"),
     METALS("Metals (gold / silver)"),
     REAL_ESTATE("Real estate"),
@@ -14,11 +15,11 @@ enum class InvestmentType(val displayName: String) {
 
     fun usesDepositsAndRateHistory(): Boolean = when (this) {
         PPF, SSA, PF -> true
-        FD, RD, STOCKS, METALS, REAL_ESTATE, NPS -> false
+        FD, RD, NSC, STOCKS, METALS, REAL_ESTATE, NPS -> false
     }
 
     fun usesInterestAccrual(): Boolean = when (this) {
-        PPF, SSA, PF, FD, RD -> true
+        PPF, SSA, PF, FD, RD, NSC -> true
         STOCKS, METALS, REAL_ESTATE, NPS -> false
     }
 

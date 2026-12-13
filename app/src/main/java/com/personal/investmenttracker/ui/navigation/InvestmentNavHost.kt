@@ -19,6 +19,8 @@ import com.personal.investmenttracker.ui.asof.AsOfDateEffect
 import com.personal.investmenttracker.ui.asof.AsOfDateViewModel
 import com.personal.investmenttracker.ui.dashboard.DashboardScreen
 import com.personal.investmenttracker.ui.dashboard.DashboardViewModel
+import com.personal.investmenttracker.ui.backup.DataBackupScreen
+import com.personal.investmenttracker.ui.backup.DataBackupViewModel
 import com.personal.investmenttracker.ui.deposit.MonthlyDepositScreen
 import com.personal.investmenttracker.ui.deposit.MonthlyDepositViewModel
 import com.personal.investmenttracker.ui.di.investmentViewModelFactory
@@ -52,6 +54,14 @@ fun InvestmentNavHost(
                 asOfDateViewModel = asOfDateViewModel,
                 onAddAccount = { navController.navigate(Routes.AddAccount) },
                 onAccountClick = { accountId -> navController.navigate(Routes.accountDetail(accountId)) },
+                onBackup = { navController.navigate(Routes.DataBackup) },
+            )
+        }
+        composable(Routes.DataBackup) {
+            val backupViewModel: DataBackupViewModel = viewModel(factory = viewModelFactory)
+            DataBackupScreen(
+                viewModel = backupViewModel,
+                onNavigateBack = { navController.popBackStack() },
             )
         }
         composable(Routes.AddAccount) {

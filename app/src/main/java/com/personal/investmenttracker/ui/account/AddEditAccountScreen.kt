@@ -131,7 +131,7 @@ fun AddEditAccountScreen(
                 InvestmentTypeDropdown(selected = uiState.type, onSelected = viewModel::onTypeChange)
 
                 when (type) {
-                    InvestmentType.FD -> {
+                    InvestmentType.FD, InvestmentType.NSC -> {
                         Spacer(modifier = Modifier.height(12.dp))
                         OutlinedTextField(
                             value = uiState.openingBalance,
@@ -154,7 +154,15 @@ fun AddEditAccountScreen(
                         OutlinedTextField(
                             value = uiState.termEndDate,
                             onValueChange = viewModel::onTermEndDateChange,
-                            label = { Text("End date (YYYY-MM-DD)") },
+                            label = {
+                                Text(
+                                    if (type == InvestmentType.NSC) {
+                                        "Maturity date (YYYY-MM-DD)"
+                                    } else {
+                                        "End date (YYYY-MM-DD)"
+                                    },
+                                )
+                            },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
@@ -274,7 +282,7 @@ fun AddEditAccountScreen(
                 }
 
                 val showRate = when (type) {
-                    InvestmentType.FD, InvestmentType.RD -> true
+                    InvestmentType.FD, InvestmentType.RD, InvestmentType.NSC -> true
                     InvestmentType.PPF, InvestmentType.SSA, InvestmentType.PF -> !isEdit
                     InvestmentType.STOCKS,
                     InvestmentType.METALS,
@@ -353,7 +361,7 @@ private fun InvestmentTypeDropdown(
         onExpandedChange = { expanded = !expanded },
     ) {
         OutlinedTextField(
-            value = selected.name,
+            value = selected.displayName,
             onValueChange = {},
             readOnly = true,
             label = { Text("Type") },

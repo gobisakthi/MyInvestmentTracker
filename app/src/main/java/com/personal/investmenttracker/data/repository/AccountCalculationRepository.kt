@@ -56,7 +56,7 @@ class AccountCalculationRepository(
         account: AccountEntity,
         asOfDate: Flow<LocalDate>,
     ): Flow<AccountWithCalculation> {
-        if (account.type == InvestmentType.FD) {
+        if (account.type == InvestmentType.FD || account.type == InvestmentType.NSC) {
             return asOfDate.map { asOf -> account.toFixedDepositEvaluation(asOf) }
         }
         if (account.type == InvestmentType.RD) {
@@ -84,11 +84,11 @@ class AccountCalculationRepository(
 
     private fun AccountEntity.toFixedDepositEvaluation(asOf: LocalDate): AccountWithCalculation {
         val terms = toFixedDepositTerms()
-        val input = terms?.let { TermDepositCalculations.buildFixedDepositInput(it) }
+        val input = terms?.let { TermDepositCalculations.buildFixedDepositInput(it, type) }
         val result = when {
             input == null -> InterestCalculationResult(
                 status = CalculationStatus.INVALID_INPUT,
-                messages = listOf("FD is missing term or rate details."),
+                messages = listOf("${type.name} is missing term or rate details."),
             )
             else -> InterestCalculationEngine.calculate(input, asOf)
         }
@@ -185,6 +185,26 @@ fun List<AccountWithCalculation>.dailyInterestBreakdown(
         .map { AccountDailyInterest(it, it.calculation.estimatedDailyInterestMinor()) }
         .filter { it.dailyInterestMinor > 0L }
         .sortedByDescending { it.dailyInterestMinor }
+
+/** Balance-weighted average annual rate (basis points) for interest-bearing accounts in scope. */
+fun List<AccountWithCalculation>.portfolioRunningInterestRateBasisPoints(
+    includeTypes: Set<InvestmentType>? = null,
+): Int? {
+    var rateTimesBalance = 0L
+    var balanceSum = 0L
+    for (row in this) {
+        if (includeTypes != null && row.summary.type !in includeTypes) continue
+        if (!row.summary.type.usesInterestAccrual()) continue
+        if (row.calculation.status != CalculationStatus.OK) continue
+        val balance = row.calculation.estimatedTotalMinor
+        val rateBps = row.calculation.annualRateBasisPoints
+        if (balance <= 0L || rateBps <= 0) continue
+        rateTimesBalance += balance * rateBps
+        balanceSum += balance
+    }
+    if (balanceSum <= 0L) return null
+    return (rateTimesBalance / balanceSum).toInt()
+}
 
 fun List<AccountWithCalculation>.estimatedTotalFor(type: InvestmentType): Long =
     filter { it.summary.type == type && it.calculation.status == CalculationStatus.OK }

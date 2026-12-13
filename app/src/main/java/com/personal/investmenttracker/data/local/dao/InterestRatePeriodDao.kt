@@ -20,6 +20,15 @@ interface InterestRatePeriodDao {
     )
     fun observeForAccount(accountId: Long): Flow<List<InterestRatePeriodEntity>>
 
+    @Query("SELECT * FROM interest_rate_periods ORDER BY id ASC")
+    suspend fun getAll(): List<InterestRatePeriodEntity>
+
+    @Query("DELETE FROM interest_rate_periods")
+    suspend fun deleteAll()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllReplace(periods: List<InterestRatePeriodEntity>)
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(period: InterestRatePeriodEntity): Long
 

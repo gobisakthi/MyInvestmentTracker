@@ -658,6 +658,7 @@ fun colorForInvestmentType(type: InvestmentType): Color = when (type) {
     InvestmentType.PF -> PfColor
     InvestmentType.FD -> FdColor
     InvestmentType.RD -> RdColor
+    InvestmentType.NSC -> Color(0xFF0D9488)
     InvestmentType.STOCKS -> Color(0xFF7C3AED)
     InvestmentType.METALS -> Color(0xFFD97706)
     InvestmentType.REAL_ESTATE -> Color(0xFF059669)

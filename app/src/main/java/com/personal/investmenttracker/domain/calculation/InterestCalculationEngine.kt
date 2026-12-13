@@ -44,6 +44,7 @@ object InterestCalculationEngine {
         val firstMonth = when (input.accountType) {
             InvestmentType.FD,
             InvestmentType.RD,
+            InvestmentType.NSC,
             -> YearMonth.from(input.openingBalanceDate)
             InvestmentType.PPF,
             InvestmentType.SSA,
@@ -176,8 +177,18 @@ object InterestCalculationEngine {
             if (input.accountType == InvestmentType.PF) {
                 add("PF/EPF value is an estimate from a single monthly deposit; not an official EPFO statement.")
             }
-            if (input.accountType == InvestmentType.FD || input.accountType == InvestmentType.RD) {
-                add("FD/RD estimate uses monthly rate with daily proration in the current month (like PPF).")
+            if (
+                input.accountType == InvestmentType.FD ||
+                input.accountType == InvestmentType.RD ||
+                input.accountType == InvestmentType.NSC
+            ) {
+                add(
+                    when (input.accountType) {
+                        InvestmentType.NSC ->
+                            "NSC estimate uses annual compounding with monthly proration for the current month."
+                        else -> "FD/RD estimate uses monthly rate with daily proration in the current month (like PPF)."
+                    },
+                )
             }
             if (provisionalMinor > 0L) {
                 add("Total includes provisional current-month interest (not capitalized).")

@@ -63,7 +63,9 @@ object AccountFormValidator {
         val rateBps = parseRateBasisPoints(annualRatePercentInput, errors)
 
         return when (type) {
-            InvestmentType.FD -> validateFixedDeposit(
+            InvestmentType.FD,
+            InvestmentType.NSC,
+            -> validateFixedDeposit(
                 errors, trimmedName, type, openingBalanceInput, balanceDateInput,
                 openingBalanceIncludesCreditedInterest, notes, termEndDateInput, rateBps,
             )

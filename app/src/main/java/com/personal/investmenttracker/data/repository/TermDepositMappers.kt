@@ -7,7 +7,7 @@ import com.personal.investmenttracker.domain.model.InvestmentType
 import java.time.YearMonth
 
 fun AccountEntity.toFixedDepositTerms(): FixedDepositTerms? {
-    if (type != InvestmentType.FD) return null
+    if (type != InvestmentType.FD && type != InvestmentType.NSC) return null
     val end = termEndDate ?: return null
     val bps = fixedAnnualRateBasisPoints ?: return null
     return FixedDepositTerms(

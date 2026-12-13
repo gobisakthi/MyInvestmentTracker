@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.SyncAlt
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.personal.investmenttracker.data.repository.AccountWithCalculation
 import com.personal.investmenttracker.data.repository.AccountDailyInterest
 import com.personal.investmenttracker.data.repository.dailyInterestBreakdown
+import com.personal.investmenttracker.data.repository.portfolioRunningInterestRateBasisPoints
 import com.personal.investmenttracker.data.repository.filteredForAllocationTypes
 import com.personal.investmenttracker.data.repository.sortedByEstimatedTotalDescending
 import com.personal.investmenttracker.domain.calculation.CalculationStatus
@@ -59,6 +61,7 @@ import com.personal.investmenttracker.ui.theme.GainGreen
 import com.personal.investmenttracker.ui.theme.GoldAccent
 import com.personal.investmenttracker.ui.theme.LossRed
 import com.personal.investmenttracker.util.formatInrMinor
+import com.personal.investmenttracker.util.formatAnnualRateFromBasisPoints
 import com.personal.investmenttracker.util.formatSignedChangeMinor
 import java.time.Instant
 import java.time.ZoneId
@@ -70,6 +73,7 @@ fun DashboardScreen(
     asOfDateViewModel: AsOfDateViewModel,
     onAddAccount: () -> Unit,
     onAccountClick: (Long) -> Unit,
+    onBackup: () -> Unit,
 ) {
     val state by dashboardViewModel.uiState.collectAsStateWithLifecycle()
     val accounts by dashboardViewModel.accountsWithCalculations.collectAsStateWithLifecycle()
@@ -88,6 +92,7 @@ fun DashboardScreen(
             asOfLabel = args.asOfLabel,
             totalDailyMinor = args.totalDailyMinor,
             lines = args.lines,
+            rirBasisPoints = args.rirBasisPoints,
             onDismiss = { dailyInterestSheet = null },
         )
     }
@@ -125,6 +130,9 @@ fun DashboardScreen(
                     containerColor = MaterialTheme.colorScheme.background,
                 ),
                 actions = {
+                    IconButton(onClick = onBackup) {
+                        Icon(Icons.Outlined.SyncAlt, contentDescription = "Export or import data")
+                    }
                     IconButton(onClick = { showDatePicker = true }) {
                         Icon(Icons.Outlined.CalendarMonth, contentDescription = "As-of date")
                     }
@@ -166,6 +174,7 @@ fun DashboardScreen(
                 val changeCaption = "est. interest per day"
                 val interestIncludeTypes = dashboardAllocationPage(page).includeTypes
                 val interestLines = accounts.dailyInterestBreakdown(interestIncludeTypes)
+                val rirBasisPoints = accounts.portfolioRunningInterestRateBasisPoints(interestIncludeTypes)
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     PremiumHeroCard {
                         Text(
@@ -193,12 +202,22 @@ fun DashboardScreen(
                                         asOfLabel = asOfDateViewModel.formattedAsOfDate(),
                                         totalDailyMinor = portfolioChange,
                                         lines = interestLines,
+                                        rirBasisPoints = rirBasisPoints,
                                     )
                                 }
                                 .padding(top = 4.dp),
                         ) {
+                            if (rirBasisPoints != null) {
+                                Text(
+                                    text = "RIR ${formatAnnualRateFromBasisPoints(rirBasisPoints)} " +
+                                        "(balance-weighted avg. rate)",
+                                    color = Color.White.copy(alpha = 0.8f),
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
                             Text(
                                 text = formatSignedChangeMinor(portfolioChange) + " $changeCaption",
+                                modifier = Modifier.padding(top = if (rirBasisPoints != null) 4.dp else 0.dp),
                                 color = when {
                                     portfolioChange > 0L -> GainGreen.copy(alpha = 0.95f)
                                     portfolioChange < 0L -> LossRed.copy(alpha = 0.95f)
@@ -280,6 +299,7 @@ private data class DailyInterestSheetArgs(
     val asOfLabel: String,
     val totalDailyMinor: Long,
     val lines: List<AccountDailyInterest>,
+    val rirBasisPoints: Int?,
 )
 
 @Composable

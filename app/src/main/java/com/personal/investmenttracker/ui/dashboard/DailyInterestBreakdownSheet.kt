@@ -24,6 +24,7 @@ import com.personal.investmenttracker.data.repository.AccountDailyInterest
 import com.personal.investmenttracker.ui.components.PortfolioPieChart
 import com.personal.investmenttracker.ui.components.colorForInvestmentType
 import com.personal.investmenttracker.ui.components.pieSlicesForDailyInterest
+import com.personal.investmenttracker.util.formatAnnualRateFromBasisPoints
 import com.personal.investmenttracker.util.formatInrMinor
 import java.util.Locale
 
@@ -34,6 +35,7 @@ fun DailyInterestBreakdownSheet(
     asOfLabel: String,
     totalDailyMinor: Long,
     lines: List<AccountDailyInterest>,
+    rirBasisPoints: Int? = null,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -58,6 +60,30 @@ fun DailyInterestBreakdownSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(12.dp))
+                if (rirBasisPoints != null) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "RIR (running interest rate)",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            formatAnnualRateFromBasisPoints(rirBasisPoints),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Text(
+                        "Balance-weighted average annual rate across interest accounts in this view.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -72,7 +98,7 @@ fun DailyInterestBreakdownSheet(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "365-day rate on each account’s eligible balance (PPF, SSA, PF, FD, RD).",
+                    "365-day rate on each account’s eligible balance (PPF, SSA, PF, FD, RD, NSC).",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
