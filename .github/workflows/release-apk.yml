@@ -1,0 +1,48 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk \
+            "MyInvestmentTracker-${GITHUB_REF_NAME}-debug.apk"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: MyInvestmentTracker-*-debug.apk
+          generate_release_notes: true
+          body: |
+            ## Install on your phone (no USB / wireless ADB)
+
+            1. Open this release page on your Android phone in **Chrome**.
+            2. Download **MyInvestmentTracker-*-debug.apk** (asset below).
+            3. Open the downloaded file.
+            4. Allow **Install unknown apps** for Chrome or Files if asked.
+            5. Tap **Install**.
+
+            **Note:** Debug build for personal testing. Uninstalling the app removes local data unless you export a backup (planned).
+
+            **Updates:** Install a newer release APK over the existing app to keep your data.
