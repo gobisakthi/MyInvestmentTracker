@@ -11,6 +11,7 @@ import com.personal.investmenttracker.data.repository.AccountRepository
 import com.personal.investmenttracker.data.repository.InterestRateRepository
 import com.personal.investmenttracker.data.repository.MonthlyDepositRepository
 import com.personal.investmenttracker.data.repository.PortfolioBackupRepository
+import com.personal.investmenttracker.data.security.PinStore
 
 class AppContainer(
     database: InvestmentDatabase,
@@ -36,6 +37,7 @@ class AppContainer(
             database.transactionDao(),
         )
 
+    val pinStore: PinStore = PinStore(context)
     val authRepository: AuthRepository = AuthRepository()
     private val syncPreferences: SyncPreferences = SyncPreferences(context)
     val cloudSyncCoordinator: CloudSyncCoordinator =

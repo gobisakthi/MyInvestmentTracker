@@ -14,6 +14,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.personal.investmenttracker.InvestmentTrackerApplication
 import com.personal.investmenttracker.ui.auth.AuthScreen
 import com.personal.investmenttracker.ui.navigation.InvestmentNavHost
+import com.personal.investmenttracker.ui.pin.AppPinGate
 
 @Composable
 fun InvestmentAppRoot(modifier: Modifier = Modifier) {
@@ -38,6 +39,8 @@ fun InvestmentAppRoot(modifier: Modifier = Modifier) {
     if (user == null) {
         AuthScreen()
     } else {
-        InvestmentNavHost(modifier = modifier.fillMaxSize())
+        AppPinGate(pinStore = app.container.pinStore) {
+            InvestmentNavHost(modifier = modifier.fillMaxSize())
+        }
     }
 }

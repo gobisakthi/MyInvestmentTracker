@@ -36,7 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.firebase.auth.FirebaseAuth
+import com.personal.investmenttracker.InvestmentTrackerApplication
 import com.personal.investmenttracker.ui.auth.AuthViewModel
+import com.personal.investmenttracker.ui.pin.PinSettingsSection
 import com.personal.investmenttracker.ui.components.PremiumGlassCard
 import com.personal.investmenttracker.ui.di.investmentViewModelFactory
 import com.personal.investmenttracker.ui.theme.TealPrimary
@@ -55,6 +57,7 @@ fun DataBackupScreen(
     val authViewModel: AuthViewModel = viewModel(factory = investmentViewModelFactory())
     val signedInEmail = FirebaseAuth.getInstance().currentUser?.email
     val context = LocalContext.current
+    val pinStore = (context.applicationContext as InvestmentTrackerApplication).container.pinStore
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -170,6 +173,8 @@ fun DataBackupScreen(
                     Text("Sign out")
                 }
             }
+            Spacer(Modifier.height(16.dp))
+            PinSettingsSection(pinStore)
             Spacer(Modifier.height(16.dp))
             Button(
                 onClick = {
