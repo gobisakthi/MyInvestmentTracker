@@ -3,6 +3,7 @@ package com.personal.investmenttracker.ui.rates
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.personal.investmenttracker.data.local.entity.InterestRatePeriodEntity
+import com.personal.investmenttracker.data.cloud.CloudSyncCoordinator
 import com.personal.investmenttracker.data.repository.InterestRateRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -11,6 +12,7 @@ import kotlinx.coroutines.launch
 
 class InterestRateViewModel(
     private val repository: InterestRateRepository,
+    private val cloudSyncCoordinator: CloudSyncCoordinator,
     private val accountId: Long,
 ) : ViewModel() {
 
@@ -31,14 +33,20 @@ class InterestRateViewModel(
     ) {
         viewModelScope.launch {
             repository.upsert(accountId, effectiveYear, effectiveMonth, annualRateBasisPoints, sourceNote, existingId)
-                .onSuccess { onSuccess() }
+                .onSuccess {
+                    cloudSyncCoordinator.schedulePushAfterLocalChange()
+                    onSuccess()
+                }
                 .onFailure { lastError = it.message }
         }
     }
 
     fun delete(id: Long, onSuccess: () -> Unit) {
         viewModelScope.launch {
-            repository.delete(id).onSuccess { onSuccess() }.onFailure { lastError = it.message }
+            repository.delete(id).onSuccess {
+                cloudSyncCoordinator.schedulePushAfterLocalChange()
+                onSuccess()
+            }.onFailure { lastError = it.message }
         }
     }
 }

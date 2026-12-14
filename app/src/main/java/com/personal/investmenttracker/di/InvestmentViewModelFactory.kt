@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.personal.investmenttracker.ui.account.AccountDetailViewModel
 import com.personal.investmenttracker.ui.account.AddEditAccountViewModel
 import com.personal.investmenttracker.ui.dashboard.DashboardViewModel
+import com.personal.investmenttracker.ui.auth.AuthViewModel
 import com.personal.investmenttracker.ui.backup.DataBackupViewModel
 import com.personal.investmenttracker.ui.deposit.MonthlyDepositViewModel
 import com.personal.investmenttracker.ui.rates.InterestRateViewModel
@@ -18,13 +19,19 @@ class InvestmentViewModelFactory(
         return when {
             modelClass.isAssignableFrom(DashboardViewModel::class.java) ->
                 DashboardViewModel(container.accountCalculationRepository) as T
+            modelClass.isAssignableFrom(AuthViewModel::class.java) ->
+                AuthViewModel(container.authRepository, container.cloudSyncCoordinator) as T
             modelClass.isAssignableFrom(AddEditAccountViewModel::class.java) ->
                 AddEditAccountViewModel(
                     container.accountRepository,
                     container.interestRateRepository,
+                    container.cloudSyncCoordinator,
                 ) as T
             modelClass.isAssignableFrom(DataBackupViewModel::class.java) ->
-                DataBackupViewModel(container.portfolioBackupRepository) as T
+                DataBackupViewModel(
+                    container.portfolioBackupRepository,
+                    container.cloudSyncCoordinator,
+                ) as T
             else -> throw IllegalArgumentException("Unknown ViewModel: ${modelClass.name}")
         }
     }
@@ -33,8 +40,16 @@ class InvestmentViewModelFactory(
         AccountDetailViewModel(container.accountCalculationRepository, accountId)
 
     fun createMonthlyDepositViewModel(accountId: Long): MonthlyDepositViewModel =
-        MonthlyDepositViewModel(container.monthlyDepositRepository, accountId)
+        MonthlyDepositViewModel(
+            container.monthlyDepositRepository,
+            container.cloudSyncCoordinator,
+            accountId,
+        )
 
     fun createInterestRateViewModel(accountId: Long): InterestRateViewModel =
-        InterestRateViewModel(container.interestRateRepository, accountId)
+        InterestRateViewModel(
+            container.interestRateRepository,
+            container.cloudSyncCoordinator,
+            accountId,
+        )
 }

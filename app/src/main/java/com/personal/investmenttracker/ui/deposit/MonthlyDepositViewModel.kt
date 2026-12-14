@@ -3,6 +3,7 @@ package com.personal.investmenttracker.ui.deposit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.personal.investmenttracker.data.local.entity.MonthlyDepositEntity
+import com.personal.investmenttracker.data.cloud.CloudSyncCoordinator
 import com.personal.investmenttracker.data.repository.MonthlyDepositRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -11,6 +12,7 @@ import kotlinx.coroutines.launch
 
 class MonthlyDepositViewModel(
     private val repository: MonthlyDepositRepository,
+    private val cloudSyncCoordinator: CloudSyncCoordinator,
     private val accountId: Long,
 ) : ViewModel() {
 
@@ -31,6 +33,7 @@ class MonthlyDepositViewModel(
         viewModelScope.launch {
             repository.upsert(accountId, year, month, amountMinor, existingId)
                 .onSuccess {
+                    cloudSyncCoordinator.schedulePushAfterLocalChange()
                     lastError = null
                     onComplete(null)
                 }
@@ -45,6 +48,7 @@ class MonthlyDepositViewModel(
         viewModelScope.launch {
             repository.delete(id)
                 .onSuccess {
+                    cloudSyncCoordinator.schedulePushAfterLocalChange()
                     lastError = null
                     onComplete(null)
                 }

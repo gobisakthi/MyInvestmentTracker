@@ -34,7 +34,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.firebase.auth.FirebaseAuth
+import com.personal.investmenttracker.ui.auth.AuthViewModel
 import com.personal.investmenttracker.ui.components.PremiumGlassCard
+import com.personal.investmenttracker.ui.di.investmentViewModelFactory
 import com.personal.investmenttracker.ui.theme.TealPrimary
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -48,6 +52,8 @@ fun DataBackupScreen(
     onNavigateBack: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val authViewModel: AuthViewModel = viewModel(factory = investmentViewModelFactory())
+    val signedInEmail = FirebaseAuth.getInstance().currentUser?.email
     val context = LocalContext.current
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
 
@@ -127,6 +133,42 @@ fun DataBackupScreen(
                         "On a new phone, install the app and import the same file to restore everything.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
+            }
+            Spacer(Modifier.height(16.dp))
+            PremiumGlassCard {
+                Text("Cloud sync", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    signedInEmail?.let { "Signed in as $it. Edits sync automatically across your devices." }
+                        ?: "Sign in from the app start screen to sync across devices.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(
+                onClick = { viewModel.clearMessages(); viewModel.pullFromCloudNow() },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !uiState.isBusy && signedInEmail != null,
+            ) {
+                Text("Pull latest from cloud")
+            }
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(
+                onClick = { viewModel.clearMessages(); viewModel.syncToCloudNow() },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !uiState.isBusy && signedInEmail != null,
+            ) {
+                Text("Push to cloud now")
+            }
+            if (signedInEmail != null) {
+                Spacer(Modifier.height(12.dp))
+                OutlinedButton(
+                    onClick = { authViewModel.signOut() },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !uiState.isBusy,
+                ) {
+                    Text("Sign out")
+                }
             }
             Spacer(Modifier.height(16.dp))
             Button(

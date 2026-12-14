@@ -2,6 +2,7 @@ package com.personal.investmenttracker.ui.account
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.personal.investmenttracker.data.cloud.CloudSyncCoordinator
 import com.personal.investmenttracker.data.repository.AccountRepository
 import com.personal.investmenttracker.data.repository.InterestRateRepository
 import com.personal.investmenttracker.domain.calculation.firstAccrualYearMonth
@@ -43,6 +44,7 @@ data class AddEditAccountUiState(
 class AddEditAccountViewModel(
     private val accountRepository: AccountRepository,
     private val interestRateRepository: InterestRateRepository,
+    private val cloudSyncCoordinator: CloudSyncCoordinator,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddEditAccountUiState())
@@ -197,6 +199,7 @@ class AddEditAccountViewModel(
                             accountRepository.updateAccount(accountId, result.form)
                         }
                         _uiState.update { it.copy(isSaving = false, saveSucceeded = true) }
+                        cloudSyncCoordinator.schedulePushAfterLocalChange()
                         onSuccess()
                     } catch (e: Exception) {
                         _uiState.update {
@@ -235,6 +238,7 @@ class AddEditAccountViewModel(
             _uiState.update { it.copy(isSaving = true, saveErrorMessage = null) }
             try {
                 accountRepository.deleteAccount(accountId)
+                cloudSyncCoordinator.schedulePushAfterLocalChange()
                 _uiState.update { it.copy(isSaving = false) }
                 onSuccess()
             } catch (e: Exception) {

@@ -24,7 +24,7 @@ class InvestmentTrackerApplication : Application() {
         )
             .addMigrations(*com.personal.investmenttracker.data.local.Migrations.ALL)
             .build()
-        container = AppContainer(database)
+        container = AppContainer(database, applicationContext)
         viewModelFactory = InvestmentViewModelFactory(container)
     }
 }
